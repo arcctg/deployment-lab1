@@ -50,9 +50,10 @@ chown -R mywebapp:mywebapp "$INSTALL_DIR"
 chown -R mywebapp:mywebapp /etc/mywebapp
 
 cp "$SCRIPT_DIR/configs/mywebapp.service" /etc/systemd/system/
+cp "$SCRIPT_DIR/configs/mywebapp.socket" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable mywebapp.service
-systemctl start mywebapp.service
+systemctl enable mywebapp.socket
+systemctl start mywebapp.socket
 
 cp "$SCRIPT_DIR/configs/nginx.conf" /etc/nginx/sites-available/mywebapp
 rm -f /etc/nginx/sites-enabled/default

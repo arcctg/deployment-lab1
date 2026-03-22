@@ -1,6 +1,6 @@
 [Unit]
 Description=Notes Service (mywebapp)
-After=network.target postgresql.service
+After=network.target postgresql.service mywebapp.socket
 
 [Service]
 Type=simple
@@ -8,7 +8,7 @@ User=mywebapp
 Group=mywebapp
 WorkingDirectory=/opt/mywebapp
 ExecStartPre=/opt/mywebapp/venv/bin/python /opt/mywebapp/migrations/migrate.py
-ExecStart=/opt/mywebapp/venv/bin/gunicorn --bind 127.0.0.1:5000 app.main:application
+ExecStart=/opt/mywebapp/venv/bin/gunicorn --bind fd://3 -n mywebapp app.main:application
 Restart=on-failure
 
 [Install]
