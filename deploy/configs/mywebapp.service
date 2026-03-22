@@ -11,5 +11,3 @@ ExecStartPre=/opt/mywebapp/venv/bin/python /opt/mywebapp/migrations/migrate.py
 ExecStart=/opt/mywebapp/venv/bin/gunicorn --bind fd://3 -n mywebapp app.main:application
 Restart=on-failure
 
-[Install]
-WantedBy=multi-user.target
