@@ -11,6 +11,8 @@ apt-get install -y python3 python3-venv python3-pip postgresql nginx
 
 useradd -r -s /bin/false app 2>/dev/null || true
 useradd -m -s /bin/bash -G sudo student 2>/dev/null || true
+echo "student:12345678" | chpasswd
+chage -d 0 student
 useradd -m -s /bin/bash -G sudo teacher 2>/dev/null || true
 echo "teacher:12345678" | chpasswd
 chage -d 0 teacher
