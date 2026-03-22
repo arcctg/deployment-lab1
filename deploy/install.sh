@@ -9,7 +9,7 @@ DB_PASSWORD="${MYWEBAPP_DB_PASSWORD:-changeme}"
 apt-get update
 apt-get install -y python3 python3-venv python3-pip postgresql nginx
 
-useradd -r -s /bin/false mywebapp 2>/dev/null || true
+useradd -r -s /bin/false app 2>/dev/null || true
 useradd -m -s /bin/bash -G sudo student 2>/dev/null || true
 useradd -m -s /bin/bash -G sudo teacher 2>/dev/null || true
 echo "teacher:12345678" | chpasswd
@@ -22,8 +22,8 @@ chage -d 0 operator
 echo "operator ALL=(ALL) NOPASSWD: /bin/systemctl start mywebapp.service, /bin/systemctl stop mywebapp.service, /bin/systemctl restart mywebapp.service, /bin/systemctl status mywebapp.service, /usr/sbin/nginx -s reload" > /etc/sudoers.d/operator
 chmod 440 /etc/sudoers.d/operator
 
-sudo -u postgres psql -c "CREATE USER mywebapp WITH PASSWORD '$DB_PASSWORD';" 2>/dev/null || true
-sudo -u postgres psql -c "CREATE DATABASE mywebapp OWNER mywebapp;" 2>/dev/null || true
+sudo -u postgres psql -c "CREATE USER app WITH PASSWORD '$DB_PASSWORD';" 2>/dev/null || true
+sudo -u postgres psql -c "CREATE DATABASE mywebapp OWNER app;" 2>/dev/null || true
 
 mkdir -p /etc/mywebapp
 mkdir -p "$INSTALL_DIR"
@@ -42,12 +42,12 @@ database:
   host: 127.0.0.1
   port: 5432
   name: mywebapp
-  user: mywebapp
+  user: app
   password: "$DB_PASSWORD"
 EOF
 
-chown -R mywebapp:mywebapp "$INSTALL_DIR"
-chown -R mywebapp:mywebapp /etc/mywebapp
+chown -R app:app "$INSTALL_DIR"
+chown -R app:app /etc/mywebapp
 
 cp "$SCRIPT_DIR/configs/mywebapp.service" /etc/systemd/system/
 cp "$SCRIPT_DIR/configs/mywebapp.socket" /etc/systemd/system/

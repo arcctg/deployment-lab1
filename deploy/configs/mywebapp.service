@@ -4,8 +4,8 @@ After=network.target postgresql.service mywebapp.socket
 
 [Service]
 Type=simple
-User=mywebapp
-Group=mywebapp
+User=app
+Group=app
 WorkingDirectory=/opt/mywebapp
 ExecStartPre=/opt/mywebapp/venv/bin/python /opt/mywebapp/migrations/migrate.py
 ExecStart=/opt/mywebapp/venv/bin/gunicorn --bind fd://3 -n mywebapp app.main:application
