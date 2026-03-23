@@ -1,49 +1,111 @@
-# Notes Service (mywebapp)
+# Лабораторна робота №1: Розгортання Web-сервісу з автоматизацією
 
-## Варіант (N=9)
+## Варіант індивідуального завдання (N=9)
 
-- V2 = (9 % 2) + 1 = 2: конфіг-файл, PostgreSQL
-- V3 = (9 % 3) + 1 = 1: Notes Service
-- V5 = (9 % 5) + 1 = 5: порт 5000
+Розрахунок згідно формул (N=9):
+- **V2** = (9 % 2) + 1 = **2**:
+  - Спосіб конфігурації: Конфігураційний файл за шляхом `/etc/mywebapp/config.yaml`.
+  - База даних: **PostgreSQL**.
+- **V3** = (9 % 3) + 1 = **1**:
+  - Тематика застосунку: **Notes Service** — сервіс для зберігання текстових нотаток.
+- **V5** = (9 % 5) + 1 = **5**:
+  - Порт застосунку: **5000**.
 
-## Призначення
+---
 
-Сервіс для зберігання текстових нотаток. API: GET /notes, POST /notes, GET /notes/<id>.
+## Документація по веб-застосунку
 
-## Локальний запуск
+### Призначення
+`mywebapp` (Notes Service) — це простий REST API сервіс для керування текстовими нотатками. Він дозволяє створювати нотатки, переглядати список існуючих нотаток та отримувати детальну інформацію про кожну з них. Кожна нотатка містить: `id`, `title`, `content`, `created_at`.
 
-1. PostgreSQL: `docker compose -f docker-compose.dev.yml up -d`
-2. `cp config.local.yaml.example config.local.yaml` — налаштуйте пароль БД
-3. `python migrations/migrate.py` (з кореня репо)
-4. `python -m app.main`
+### Як налаштувати середовище для розробки (Local Dev)
+1. Встановіть Python 3.10+ та PostgreSQL.
+2. Створіть віртуальне середовище та встановіть залежності:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # або venv\Scripts\activate на Windows
+   pip install -r app/requirements.txt
+   ```
+3. Запустіть базу даних (наприклад, через Docker): `docker compose -f docker-compose.dev.yml up -d`.
+4. Скопіюйте приклад конфігурації: `cp config.local.yaml.example config.local.yaml` та вкажіть дані доступу до БД.
 
-## API
+### Як запустити застосунок локально
+1. Виконайте міграції БД: `python migrations/migrate.py`.
+2. Запустіть сервер: `python -m app.main`.
+3. Застосунок буде доступний за адресою: `http://localhost:5000`.
 
-| Метод | Шлях | Опис |
-|-------|------|------|
-| GET | / | Список ендпоінтів (Accept: text/html) |
-| GET | /notes | Список нотаток (id, title) |
-| POST | /notes | Створити нотатку (title, content) |
-| GET | /notes/<id> | Деталі нотатки |
-| GET | /health/alive | Завжди 200 |
-| GET | /health/ready | 200 якщо БД доступна |
+### Документація по API-ендпоінтах
+| Метод | Шлях | Опис | Accept (формат) |
+|-------|------|------|-----------------|
+| GET | `/` | Кореневий ендпоінт, список усіх API | `text/html` (тільки) |
+| GET | `/notes` | Вивести список усіх нотаток (id, title) | `html` / `json` |
+| POST | `/notes` | Створити нову нотатку (title, content) | `html` / `json` |
+| GET | `/notes/<id>` | Повний вміст нотатки | `html` / `json` |
+| GET | `/health/alive` | Перевірка працездатності | `text/plain` |
+| GET | `/health/ready` | Перевірка готовності (з'єднання з БД) | `text/plain` |
 
-Accept: text/html — HTML, application/json — JSON.
+---
 
-## Розгортання на VM
+## Документація по розгортанню (Deployment)
 
-1. Ubuntu Server 22.04+, 1 CPU, 1GB RAM, 10GB disk
-2. Клонувати репо, `cd deployment-lab1`
-3. `sudo bash deploy/install.sh`
-4. Опціонально: `MYWEBAPP_DB_PASSWORD=secret sudo -E bash deploy/install.sh`
+### Базовий образ та вимоги
+- **ОС**: Ubuntu 22.04 LTS (Jammy Jellyfish).
+- **Де взяти**: Офіційний образ Vagrant: [ubuntu/jammy64](https://app.vagrantup.com/ubuntu/boxes/jammy64).
+- **Ресурси ВМ**: 
+  - CPU: 1 Core.
+  - RAM: 1024 MB.
+  - Disk: 10-20 GB (динамічно).
+- **Мережа**: Порт 80 (гість) прокинуто на 8080 (хост).
 
-Після встановлення: http://<VM_IP>/ — кореневий ендпоінт.
+### Як завантажити та запустити автоматизацію
+1. Встановіть **Vagrant** та **VirtualBox** на хост-машину.
+2. Клонуйте репозиторій: `git clone <repo_url>`.
+3. У папці проекту виконайте:
+   ```bash
+   vagrant up
+   ```
+   *Це автоматично завантажить образ Ubuntu 22.04, створить ВМ та запустить скрипт `deploy/install.sh`.*
 
-## Тестування
+### Як увійти на ВМ
+Скрипт автоматизації блокує дефолтного користувача (`vagrant`) для підвищення безпеки.
+Використовуйте SSH для входу під створеним користувачем `student`:
+- **Команда**: `ssh student@localhost -p 2222`
+- **Пароль за замовчуванням**: `12345678` (буде вимагатися зміна при першому вході).
+- **Консоль VirtualBox**: Також можна зайти через графічний інтерфейс VirtualBox, використовуючи логін `student`.
 
+---
+
+## Інструкція з тестування розгорнутої системи
+
+Після виконання `vagrant up`, коректність налаштувань перевіряється наступним чином:
+
+### 1. Автоматичне тестування (Recommended)
+Всередині ВМ підготовлено скрипт, який перевіряє всі вимоги лаби за один раз:
 ```bash
-curl http://localhost/
-curl -H "Accept: application/json" http://localhost/notes
-curl -X POST -H "Content-Type: application/json" -d '{"title":"Test","content":"Body"}' http://localhost/notes
-curl http://localhost/notes/1
+# Зайти на ВМ
+ssh student@localhost -p 2222
+# Виконати тест
+bash /vagrant/tests/test_lab1.sh
 ```
+Скрипт перевіряє: наявність користувачів (`student`, `teacher`, `operator`, `app`), права `sudo` (повні та обмежені), статус сервісів (Nginx, PostgreSQL, Systemd Sockets), наявність файлу `gradebook` та роботу API.
+
+### 2. Перевірка користувачів та безпеки
+- Спробуйте увійти через `vagrant ssh`. Ви маєте отримати `Permission denied` (користувач заблокований).
+- Увійдіть як `operator` (`su - operator`) та спробуйте виконати `sudo apt update`. Ви маєте отримати відмову, оскільки `operator` має доступ лише до команд керування сервісом та nginx.
+
+### 3. Перевірка архітектури (Reverse Proxy)
+Виконайте запит з хост-машини:
+```bash
+# Перевірка HTML відповіді (Default)
+curl http://localhost:8080/
+
+# Перевірка JSON відповіді
+curl -H "Accept: application/json" http://localhost:8080/notes
+```
+Якщо ви бачите дані нотаток або список ендпоінтів — Nginx успішно проксіює запити до застосунку.
+
+### 4. Перевірка Socket Activation
+1. Зайдіть на ВМ та зупиніть сервіс: `sudo systemctl stop mywebapp.service`.
+2. Перевірте статус: `systemctl is-active mywebapp.service` (має бути `inactive`).
+3. Виконайте `curl http://localhost/` всередині ВМ.
+4. Знову перевірте статус сервісу — він має стати `active` автоматично завдяки `.socket` файлу.
