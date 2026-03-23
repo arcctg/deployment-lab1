@@ -6,4 +6,4 @@ database:
   port: 5432
   name: mywebapp
   user: app
-  password: "CHANGE_ME"
+  password: ""

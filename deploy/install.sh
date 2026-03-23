@@ -18,6 +18,7 @@ echo "teacher:12345678" | chpasswd
 chage -d 0 teacher
 
 useradd -m -s /bin/bash operator 2>/dev/null || true
+usermod -aG adm operator
 echo "operator:12345678" | chpasswd
 chage -d 0 operator
 
